@@ -16,7 +16,15 @@
     height: 100vh;
     z-index: $z-modal;
     overflow: hidden;
-    will-change: opacity, background-color;
+    will-change: opacity;
+  }
+
+  &__backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: #ffffff;
+    will-change: opacity;
+    pointer-events: none;
   }
 
   &__wordmark-box {
@@ -31,12 +39,32 @@
     z-index: 6;
   }
 
-  &__wordmark-svg {
+  &__wordmark-line {
+    position: absolute;
+    inset: 0;
+    width: 410px;
+    height: 117px;
+    will-change: transform, opacity;
+
+    &--space {
+      clip-path: inset(0px 170px 74px 0px);
+    }
+
+    &--interrioz {
+      clip-path: inset(43px 0px 24px 0px);
+    }
+
+    &--tagline {
+      clip-path: inset(93px 0px 0px 0px);
+    }
+  }
+
+  &__wordmark-img {
     display: block;
     width: 410px;
     height: 117px;
     max-width: none;
-    overflow: visible;
+    user-select: none;
   }
 
   // Initial SSR layout matches Stage 1 ("Animation 1") before RAF switches to GPU transforms
@@ -44,6 +72,7 @@
     position: fixed;
     transform-origin: top left;
     will-change: transform, opacity;
+    backface-visibility: hidden;
     pointer-events: none;
 
     &--1 {
