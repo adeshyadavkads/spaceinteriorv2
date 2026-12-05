@@ -1,0 +1,45 @@
+@use '@/styles/abstracts/variables' as *;
+
+.c-section-title {
+  margin-bottom: $spacing-lg;
+
+  &__subtitle {
+    display: inline-block;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: $color-primary;
+    margin-bottom: 0.5rem;
+  }
+
+  &__heading {
+    font-size: clamp(2rem, 5.5vw, 64px);
+    color: $color-primary;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+
+  &__description {
+    font-size: 1.05rem;
+    color: $color-text-muted;
+    max-width: 60ch;
+  }
+
+  &--center {
+    text-align: center;
+
+    .c-section-title__description {
+      margin-left: auto;
+      margin-right: auto;
+    }
+  }
+
+  &--right {
+    text-align: right;
+
+    .c-section-title__description {
+      margin-left: auto;
+    }
+  }
+}

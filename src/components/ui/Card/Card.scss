@@ -1,0 +1,35 @@
+@use '@/styles/abstracts/variables' as *;
+@use '@/styles/abstracts/mixins' as *;
+
+.c-card {
+  background-color: $color-white;
+  border-radius: 0;
+  overflow: hidden;
+  transition: transform $transition-base, box-shadow $transition-base;
+
+  &--default {
+    background-color: $color-white;
+  }
+
+  &--elevated {
+    box-shadow: $shadow-md;
+  }
+
+  &--bordered {
+    border: 1px solid $color-border;
+  }
+
+  &--accent {
+    background-color: $color-accent;
+    color: $color-dark;
+  }
+
+  &--interactive {
+    cursor: pointer;
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: $shadow-lg;
+    }
+  }
+}

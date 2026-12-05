@@ -1,0 +1,134 @@
+@use '@/styles/abstracts/variables' as *;
+@use '@/styles/abstracts/mixins' as *;
+
+.c-stats-section {
+  padding-top: clamp(3rem, 6vw, 5.5rem);
+  padding-bottom: clamp(3rem, 6vw, 5.5rem);
+  background-color: $color-white;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    align-items: center;
+
+    @include tablet-up {
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: clamp(2rem, 4vw, 4.5rem);
+    }
+  }
+
+  &__left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    @include tablet-up {
+      padding-right: 0.5rem;
+    }
+  }
+
+  &__headline {
+    font-size: clamp(2rem, 5.5vw, 64px);
+    color: #193e78;
+    line-height: 1.15;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.015em;
+  }
+
+  &__divider {
+    width: 100%;
+    max-width: 320px;
+    height: 3px;
+    background: linear-gradient(
+      90deg,
+      #f97316 0%,
+      #eab308 22%,
+      #84cc16 42%,
+      #06b6d4 62%,
+      #3b82f6 80%,
+      #ec4899 100%
+    );
+    margin-bottom: 1.75rem;
+  }
+
+  &__link {
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: #193e78;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    text-decoration: none;
+    transition: color $transition-fast;
+
+    &:hover {
+      color: $color-primary-light;
+
+      .c-stats-section__link-icon {
+        transform: translateX(4px);
+      }
+    }
+  }
+
+  &__link-icon {
+    transition: transform $transition-fast;
+  }
+
+  &__center {
+    display: flex;
+    justify-content: center;
+  }
+
+  &__image-card {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    aspect-ratio: 1 / 1.45;
+    overflow: hidden;
+  }
+
+  &__image {
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  &__right {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+
+    @include tablet-up {
+      padding-left: clamp(1rem, 2.5vw, 3rem);
+    }
+  }
+
+  &__metric {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__metric-number {
+    font-family: $font-family-heading;
+    font-size: clamp(3rem, 7vw, 5.75rem);
+    font-weight: 300;
+    color: #111111;
+    line-height: 1;
+    margin-bottom: 0.6rem;
+  }
+
+  &__metric-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    color: #333333;
+    text-transform: uppercase;
+    line-height: 1.5;
+  }
+}
+
+
+

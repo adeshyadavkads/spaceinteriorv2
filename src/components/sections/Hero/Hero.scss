@@ -1,0 +1,225 @@
+@use '@/styles/abstracts/variables' as *;
+@use '@/styles/abstracts/mixins' as *;
+
+.c-hero {
+  position: relative;
+  padding-top: clamp(1.5rem, 3.5vw, 3rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+
+  // =======================================================
+  // Animated Stage: Fullscreen White Overlay -> Hero -> Header
+  // =======================================================
+  &__anim-stage {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: $z-modal;
+    overflow: hidden;
+    will-change: opacity, background-color;
+  }
+
+  &__wordmark-box {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 410px;
+    height: 117px;
+    transform-origin: top left;
+    will-change: transform, opacity;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  &__wordmark-svg {
+    display: block;
+    width: 410px;
+    height: 117px;
+    max-width: none;
+    overflow: visible;
+  }
+
+  // Initial SSR layout matches Stage 1 ("Animation 1") before RAF switches to GPU transforms
+  &__swatch-block {
+    position: fixed;
+    transform-origin: top left;
+    will-change: transform, opacity;
+    pointer-events: none;
+
+    &--1 {
+      left: 40vw;
+      top: 27vh;
+      width: 8vw;
+      height: 41vh;
+      opacity: 0;
+      z-index: 1;
+    }
+
+    &--2 {
+      left: 34.8vw;
+      top: 27vh;
+      width: 2.5vw;
+      height: 41vh;
+      z-index: 2;
+
+      @include mobile {
+        left: 16vw;
+        top: 28vh;
+        width: 3.2vw;
+        height: 40vh;
+      }
+    }
+
+    &--3 {
+      left: 36.8vw;
+      top: 0;
+      width: 2vw;
+      height: 31.5vh;
+      z-index: 5;
+
+      @include mobile {
+        left: 18.5vw;
+        width: 2.8vw;
+        height: 32.5vh;
+      }
+    }
+
+    &--4 {
+      left: 37.3vw;
+      top: 27vh;
+      width: 61.5vw;
+      height: 73vh;
+      z-index: 3;
+
+      @include mobile {
+        left: 19.2vw;
+        top: 28vh;
+        width: 78.8vw;
+        height: 72vh;
+      }
+    }
+
+    &--5 {
+      left: 63.4vw;
+      top: 0;
+      width: 8.2vw;
+      height: 27vh;
+      z-index: 5;
+
+      @include mobile {
+        left: 52vw;
+        width: 11vw;
+        height: 28vh;
+      }
+    }
+
+    &--6 {
+      left: 58vw;
+      top: 27vh;
+      width: 8vw;
+      height: 41vh;
+      opacity: 0;
+      z-index: 1;
+    }
+
+    &--7 {
+      left: 45.3vw;
+      top: 27vh;
+      width: 52.2vw;
+      height: 73vh;
+      z-index: 4;
+
+      @include mobile {
+        left: 29.5vw;
+        top: 28vh;
+        width: 66.5vw;
+        height: 72vh;
+      }
+    }
+  }
+
+  &__skip-btn {
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: #ffffff;
+    padding: 0.45rem 1.1rem;
+    border-radius: 0;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    cursor: pointer;
+    z-index: $z-modal + 10;
+    transition: background-color $transition-fast, transform $transition-fast;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.9);
+      transform: translateY(-2px);
+    }
+  }
+
+  // =======================================================
+  // Hero Content: Heading Slot & Text
+  // =======================================================
+  &__heading-slot {
+    min-height: 110px;
+    margin-bottom: $spacing-lg;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  &__header {
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &--visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+  }
+
+  &__title {
+    font-size: clamp(2rem, 5.5vw, 64px);
+    color: $color-primary;
+    line-height: 1.15;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+  }
+
+  &__subtitle {
+    font-size: 1.05rem;
+    color: $color-primary-light;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+  }
+
+  // =======================================================
+  // Workspace Panorama Image Banner
+  // =======================================================
+  &__banner {
+    width: 100%;
+    height: clamp(300px, 45vw, 500px);
+    border-radius: 0;
+    overflow: hidden;
+    box-shadow: $shadow-md;
+    background-color: $color-light;
+  }
+
+  &__image-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: clamp(300px, 45vw, 500px);
+  }
+
+  &__image {
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+  }
+}
