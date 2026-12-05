@@ -1,10 +1,13 @@
 @use '@/styles/abstracts/variables' as *;
 @use '@/styles/abstracts/mixins' as *;
 
+$stats-ease: cubic-bezier(0.33, 0.66, 0.45, 1);
+
 .c-stats-section {
   padding-top: clamp(3rem, 6vw, 5.5rem);
   padding-bottom: clamp(3rem, 6vw, 5.5rem);
   background-color: $color-white;
+  overflow: hidden;
 
   &__grid {
     display: grid;
@@ -35,6 +38,10 @@
     font-weight: 500;
     margin-bottom: 1.5rem;
     letter-spacing: -0.015em;
+    opacity: 0;
+    transform: translate3d(-72px, 0, 0);
+    will-change: transform, opacity;
+    transition: transform 0.9s $stats-ease 0.05s, opacity 0.8s $stats-ease 0.05s;
   }
 
   &__divider {
@@ -51,6 +58,10 @@
       #ec4899 100%
     );
     margin-bottom: 1.75rem;
+    opacity: 0;
+    transform: translate3d(-56px, 0, 0);
+    will-change: transform, opacity;
+    transition: transform 0.85s $stats-ease 0.18s, opacity 0.75s $stats-ease 0.18s;
   }
 
   &__link {
@@ -61,7 +72,13 @@
     align-items: center;
     gap: 0.85rem;
     text-decoration: none;
-    transition: color $transition-fast;
+    opacity: 0;
+    transform: translate3d(-44px, 0, 0);
+    will-change: transform, opacity;
+    transition:
+      color $transition-fast,
+      transform 0.8s $stats-ease 0.28s,
+      opacity 0.7s $stats-ease 0.28s;
 
     &:hover {
       color: $color-primary-light;
@@ -87,6 +104,10 @@
     max-width: 360px;
     aspect-ratio: 1 / 1.45;
     overflow: hidden;
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    will-change: transform, opacity;
+    transition: transform 0.9s $stats-ease 0.1s, opacity 0.8s $stats-ease 0.1s;
   }
 
   &__image {
@@ -109,6 +130,17 @@
   &__metric {
     display: flex;
     flex-direction: column;
+    opacity: 0;
+    transform: translate3d(0, 68px, 0);
+    will-change: transform, opacity;
+
+    &--first {
+      transition: transform 0.85s $stats-ease 0.18s, opacity 0.75s $stats-ease 0.18s;
+    }
+
+    &--second {
+      transition: transform 0.85s $stats-ease 0.48s, opacity 0.75s $stats-ease 0.48s;
+    }
   }
 
   &__metric-number {
@@ -128,7 +160,16 @@
     text-transform: uppercase;
     line-height: 1.5;
   }
+
+  // Revealed state when scrolled into view
+  &--visible {
+    .c-stats-section__headline,
+    .c-stats-section__divider,
+    .c-stats-section__link,
+    .c-stats-section__image-card,
+    .c-stats-section__metric {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
 }
-
-
-

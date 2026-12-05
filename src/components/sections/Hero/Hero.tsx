@@ -24,9 +24,9 @@ interface LogoTarget {
   s: number;
 }
 
-const TOTAL_DURATION_MS = 4000;
+const TOTAL_DURATION_MS = 4500;
 const BLOCK_BASE_SIZE = 100;
-const MAX_FRAME_DELTA_MS = 34;
+const MAX_FRAME_DELTA_MS = 80;
 
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
@@ -37,47 +37,19 @@ function lerp(a: number, b: number, t: number): number {
 }
 
 /**
- * Evaluates a CSS-equivalent cubic-bezier(x1, y1, x2, y2) easing curve with
- * guaranteed zero-velocity start/end (when y1=0, y2=1) so transitions never jerk.
+ * Smooth sine ease-in-out (C2 continuous, zero velocity spikes or middle whips).
  */
-function createCubicBezier(x1: number, y1: number, x2: number, y2: number): (t: number) => number {
-  const sampleCurveX = (u: number) => ((1 - 3 * x2 + 3 * x1) * u + (3 * x2 - 6 * x1)) * u * u + 3 * x1 * u;
-  const sampleCurveY = (u: number) => ((1 - 3 * y2 + 3 * y1) * u + (3 * y2 - 6 * y1)) * u * u + 3 * y1 * u;
-  const sampleDerivativeX = (u: number) => (3 * (1 - 3 * x2 + 3 * x1) * u + 2 * (3 * x2 - 6 * x1)) * u + 3 * x1;
-
-  return (x: number): number => {
-    if (x <= 0) return 0;
-    if (x >= 1) return 1;
-
-    let u = x;
-    for (let i = 0; i < 6; i++) {
-      const err = sampleCurveX(u) - x;
-      if (Math.abs(err) < 1e-5) break;
-      const d = sampleDerivativeX(u);
-      if (Math.abs(d) < 1e-6) break;
-      u = clamp01(u - err / d);
-    }
-
-    // Fallback binary refinement if Newton step didn't converge tightly
-    let lo = 0;
-    let hi = 1;
-    if (Math.abs(sampleCurveX(u) - x) > 1e-4) {
-      u = x;
-      for (let i = 0; i < 10; i++) {
-        const val = sampleCurveX(u);
-        if (val < x) lo = u;
-        else hi = u;
-        u = (lo + hi) * 0.5;
-      }
-    }
-
-    return sampleCurveY(u);
-  };
+function easeInOutSine(t: number): number {
+  return -(Math.cos(Math.PI * clamp01(t)) - 1) / 2;
 }
 
-const easeBlocksCurve = createCubicBezier(0.42, 0, 0.18, 1);
-const easeGlideCurve = createCubicBezier(0.45, 0, 0.2, 1);
-const easeTextCurve = createCubicBezier(0.25, 0.1, 0.25, 1);
+/**
+ * Balanced CSS ease-in-out curve for gentle, unhurried motion.
+ */
+function easeInOutQuad(t: number): number {
+  const x = clamp01(t);
+  return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+}
 
 /**
  * Computes Stage 1 viewport rectangles matching the oversized "Animation 1" composition:
@@ -129,9 +101,9 @@ const useIsomorphicLayoutEffect =
 export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
   const [isCompleted, setIsCompleted] = useState(false);
   const [showSkip, setShowSkip] = useState(true);
-  const [headingTextVisible, setHeadingTextVisible] = useState(false);
 
   const headingSlotRef = useRef<HTMLDivElement>(null);
+  const heroHeaderRef = useRef<HTMLDivElement>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
@@ -145,6 +117,7 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
     vw: number;
     vh: number;
     bannerStartY: number;
+    headerStartY: number;
     stage1Rects: RectBox[];
     stage2: LogoTarget;
     header: LogoTarget;
@@ -155,7 +128,6 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
   const lastFrameTimeRef = useRef<number | null>(null);
   const hasLandedRef = useRef(false);
   const isCompletedRef = useRef(false);
-  const headingRevealedRef = useRef(false);
   const skipVisibleRef = useRef(true);
 
   const measureLayoutMetrics = useCallback(() => {
@@ -191,10 +163,14 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
       : Math.min(vh * 0.2, 180);
     const y2 = Math.max(headerBottom + 20, centeredSlotY);
 
+    const bannerHeight = bannerRef.current?.getBoundingClientRect().height || 420;
+    const headerHeight = heroHeaderRef.current?.getBoundingClientRect().height || 180;
+
     cachedMetricsRef.current = {
       vw,
       vh,
-      bannerStartY: Math.round(vh * 0.34),
+      bannerStartY: Math.round(bannerHeight * 0.65 + 48),
+      headerStartY: Math.round(headerHeight + 28),
       stage1Rects: getStage1BlockRects(vw, vh),
       stage2: {
         x: x2,
@@ -210,7 +186,7 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
       return;
     }
 
-    const { bannerStartY, stage1Rects, stage2, header } = cachedMetricsRef.current;
+    const { bannerStartY, headerStartY, stage1Rects, stage2, header } = cachedMetricsRef.current;
 
     const applyWordmarkState = (
       target: LogoTarget,
@@ -243,10 +219,23 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
       bannerRef.current.style.opacity = opacity.toFixed(3);
     };
 
+    const applyHeroTextState = (offsetY: number, opacity: number) => {
+      if (!heroHeaderRef.current) return;
+      heroHeaderRef.current.style.transform = `translate3d(0, ${offsetY.toFixed(2)}px, 0)`;
+      heroHeaderRef.current.style.opacity = opacity.toFixed(3);
+    };
+
+    const applyFullHeroTextFromBottom = () => {
+      const textP = clamp01((progress - 0.72) / (0.99 - 0.72));
+      const tTextY = easeInOutSine(textP);
+      const textOpacity = easeInOutSine(clamp01(textP / 0.36));
+      applyHeroTextState(lerp(headerStartY, 0, tTextY), textOpacity);
+    };
+
     let overlayOpacity = 1;
     let stageOpacity = 1;
 
-    if (progress < 0.12) {
+    if (progress < 0.06) {
       // STAGE 1 (Animation 1): Fullscreen white canvas with only the giant color blocks
       for (let i = 0; i < LOGO_SWATCHES.length; i++) {
         const isHiddenInitially = i === 0 || i === 5;
@@ -254,10 +243,11 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
       }
       applyWordmarkState(stage2, 0, 0, 0, 0);
       applyBannerState(bannerStartY, 0);
-    } else if (progress < 0.48) {
-      // STAGE 2 (Animation 2): Loader contracts into upper-left slot while backdrop fades & image rises from bottom
-      const raw2 = clamp01((progress - 0.12) / (0.48 - 0.12));
-      const tBlocks = easeBlocksCurve(clamp01(raw2 / 0.78));
+      applyHeroTextState(headerStartY, 0);
+    } else if (progress < 0.46) {
+      // STAGE 2 (Animation 2): Smooth sine-eased block contraction + text reveal + bottom-up banner glide
+      const raw2 = clamp01((progress - 0.06) / (0.46 - 0.06));
+      const tBlocks = easeInOutSine(clamp01(raw2 / 0.70));
 
       for (let i = 0; i < LOGO_SWATCHES.length; i++) {
         const startRect = stage1Rects[i];
@@ -268,32 +258,37 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
           w: lerp(startRect.w, endRect.w, tBlocks),
           h: lerp(startRect.h, endRect.h, tBlocks),
         };
-        const blockOpacity = i === 0 || i === 5 ? easeTextCurve(clamp01((raw2 - 0.08) / 0.32)) : 1;
+        const blockOpacity = i === 0 || i === 5 ? easeInOutSine(clamp01(raw2 / 0.38)) : 1;
         applyBlockGpuTransform(blockRefs.current[i], currentRect, blockOpacity);
       }
 
-      const pSpace = easeTextCurve(clamp01((raw2 - 0.04) / 0.52));
-      const pInterrioz = easeTextCurve(clamp01((raw2 - 0.64) / 0.30));
-      const pTagline = easeTextCurve(clamp01((raw2 - 0.72) / 0.28));
+      const pSpace = easeInOutSine(clamp01((raw2 - 0.20) / 0.44));
+      const pInterrioz = easeInOutSine(clamp01((raw2 - 0.56) / 0.34));
+      const pTagline = easeInOutSine(clamp01((raw2 - 0.68) / 0.30));
       applyWordmarkState(stage2, 1, pSpace, pInterrioz, pTagline);
 
-      // Reveal page backdrop and bring workspace banner image up from bottom at the same time
-      overlayOpacity = Math.max(0, 1 - easeGlideCurve(clamp01((raw2 - 0.08) / 0.78)));
-      const tBannerY = easeGlideCurve(clamp01((raw2 - 0.08) / 0.92));
-      const bannerOpacity = easeTextCurve(clamp01((raw2 - 0.08) / 0.46));
+      overlayOpacity = Math.max(0, 1 - easeInOutSine(clamp01(raw2 / 0.52)));
+      const bannerP = clamp01((progress - 0.13) / (0.53 - 0.13));
+      const tBannerY = easeInOutSine(bannerP);
+      const bannerOpacity = easeInOutSine(clamp01(bannerP / 0.32));
       applyBannerState(lerp(bannerStartY, 0, tBannerY), bannerOpacity);
-    } else if (progress < 0.58) {
-      // STAGE 3: Brief clean rest with formed logo sitting above the risen hero image
+      applyHeroTextState(headerStartY, 0);
+    } else if (progress < 0.56) {
+      // STAGE 3: Settle banner softly and rest formed logo above hero image
       for (let i = 0; i < LOGO_SWATCHES.length; i++) {
         applyBlockGpuTransform(blockRefs.current[i], getSwatchTargetRect(i, stage2), 1);
       }
       applyWordmarkState(stage2, 1);
-      applyBannerState(0, 1);
+
+      const bannerP = clamp01((progress - 0.13) / (0.53 - 0.13));
+      const tBannerY = easeInOutSine(bannerP);
+      applyBannerState(lerp(bannerStartY, 0, tBannerY), 1);
+      applyHeroTextState(headerStartY, 0);
       overlayOpacity = 0;
-    } else if (progress < 0.93) {
-      // STAGE 4: Logo glides up to top navbar while Hero heading reveals above the banner
-      const raw4 = clamp01((progress - 0.58) / (0.93 - 0.58));
-      const t4 = easeGlideCurve(raw4);
+    } else if (progress < 0.86) {
+      // STAGE 4: Logo glides smoothly up to top navbar; full Hero text glides up from bottom
+      const raw4 = clamp01((progress - 0.56) / (0.86 - 0.56));
+      const t4 = easeInOutQuad(raw4);
 
       const activeLogo: LogoTarget = {
         x: lerp(stage2.x, header.x, t4),
@@ -307,18 +302,15 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
       applyWordmarkState(activeLogo, 1);
       applyBannerState(0, 1);
       overlayOpacity = 0;
-
-      if (raw4 >= 0.42 && !headingRevealedRef.current) {
-        headingRevealedRef.current = true;
-        setHeadingTextVisible(true);
-      }
+      applyFullHeroTextFromBottom();
     } else {
-      // STAGE 5: Dock logo onto header cleanly and hand off to static Header logo
+      // STAGE 5: Header logo docked while full Hero text finishes rising smoothly from bottom
       for (let i = 0; i < LOGO_SWATCHES.length; i++) {
         applyBlockGpuTransform(blockRefs.current[i], getSwatchTargetRect(i, header), 1);
       }
       applyWordmarkState(header, 1);
       applyBannerState(0, 1);
+      applyFullHeroTextFromBottom();
 
       overlayOpacity = 0;
 
@@ -327,8 +319,8 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
         window.dispatchEvent(new CustomEvent('space-intro-landed'));
       }
 
-      if (progress > 0.96) {
-        stageOpacity = Math.max(0, 1 - (progress - 0.96) / 0.04);
+      if (progress > 0.89) {
+        stageOpacity = Math.max(0, 1 - (progress - 0.89) / 0.05);
       }
     }
 
@@ -336,11 +328,11 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
       backdropRef.current.style.opacity = overlayOpacity.toFixed(3);
     }
     if (stageRef.current) {
-      stageRef.current.style.pointerEvents = progress < 0.58 ? 'auto' : 'none';
+      stageRef.current.style.pointerEvents = progress < 0.56 ? 'auto' : 'none';
       stageRef.current.style.opacity = stageOpacity.toFixed(3);
     }
 
-    const shouldShowSkip = progress < 0.58;
+    const shouldShowSkip = progress < 0.56;
     if (shouldShowSkip !== skipVisibleRef.current) {
       skipVisibleRef.current = shouldShowSkip;
       setShowSkip(shouldShowSkip);
@@ -372,7 +364,10 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
       bannerRef.current.style.transform = '';
       bannerRef.current.style.opacity = '';
     }
-    setHeadingTextVisible(true);
+    if (heroHeaderRef.current) {
+      heroHeaderRef.current.style.transform = '';
+      heroHeaderRef.current.style.opacity = '';
+    }
     setIsCompleted(true);
     if (onAnimationComplete) {
       onAnimationComplete();
@@ -421,6 +416,10 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
       }
       if (animFrameId.current !== null) {
         cancelAnimationFrame(animFrameId.current);
+      }
+      if (!isCompletedRef.current) {
+        lastFrameTimeRef.current = null;
+        elapsedMsRef.current = 0;
       }
     };
   }, [measureLayoutMetrics, renderAtProgress, completeAnimation]);
@@ -493,12 +492,11 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
       )}
 
       <Container>
-        {/* Heading Slot: Reveals as logo glides to Header */}
+        {/* Heading Slot: Full text block rises smoothly from bottom once logo clears */}
         <div ref={headingSlotRef} className="c-hero__heading-slot">
           <div
-            className={`c-hero__header ${
-              headingTextVisible || isCompleted ? 'c-hero__header--visible' : ''
-            }`}
+            ref={heroHeaderRef}
+            className={`c-hero__header ${isCompleted ? 'c-hero__header--visible' : ''}`}
           >
             <h1 className="c-hero__title">
               Transforming imaginations,
@@ -519,7 +517,7 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
               src="/d344006b126e37995a63dc6a99bb612fa16eba96.jpg"
               alt="SpaceInterrioz modern workspace interior architecture"
               width={1400}
-              height={550}
+              height={450}
               priority
               className="c-hero__image"
             />
