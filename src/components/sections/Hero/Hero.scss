@@ -3,6 +3,7 @@
 
 .c-hero {
   position: relative;
+  overflow: hidden;
   padding-top: clamp(1.5rem, 3.5vw, 3rem);
   padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
 
@@ -237,6 +238,14 @@
     overflow: hidden;
     box-shadow: $shadow-md;
     background-color: $color-light;
+    opacity: 0;
+    transform: translate3d(0, 34vh, 0);
+    will-change: transform, opacity;
+
+    &--visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
   }
 
   &__image-wrapper {

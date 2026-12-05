@@ -24,7 +24,7 @@ interface LogoTarget {
   s: number;
 }
 
-const TOTAL_DURATION_MS = 3900;
+const TOTAL_DURATION_MS = 4000;
 const BLOCK_BASE_SIZE = 100;
 const MAX_FRAME_DELTA_MS = 34;
 
@@ -132,6 +132,7 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
   const [headingTextVisible, setHeadingTextVisible] = useState(false);
 
   const headingSlotRef = useRef<HTMLDivElement>(null);
+  const bannerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const wordmarkRef = useRef<HTMLDivElement>(null);
@@ -143,6 +144,7 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
   const cachedMetricsRef = useRef<{
     vw: number;
     vh: number;
+    bannerStartY: number;
     stage1Rects: RectBox[];
     stage2: LogoTarget;
     header: LogoTarget;
@@ -180,18 +182,24 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
     const w2 =
       vw < 768
         ? Math.min(slotRect?.width || vw - 32, 340)
-        : Math.min(Math.max(vw * 0.35, 340), Math.min(slotRect?.width || 480, 480));
+        : Math.min(Math.max(vw * 0.34, 340), Math.min(slotRect?.width || 460, 460));
+    const s2 = w2 / LOGO_DIMENSIONS.width;
+    const h2 = LOGO_DIMENSIONS.height * s2;
     const headerBottom = headerRect ? headerRect.bottom : 76;
-    const y2 = Math.max(headerBottom + 32, Math.min(vh * 0.22, 215));
+    const centeredSlotY = slotRect
+      ? slotRect.top + Math.max(0, (slotRect.height - h2) / 2)
+      : Math.min(vh * 0.2, 180);
+    const y2 = Math.max(headerBottom + 20, centeredSlotY);
 
     cachedMetricsRef.current = {
       vw,
       vh,
+      bannerStartY: Math.round(vh * 0.34),
       stage1Rects: getStage1BlockRects(vw, vh),
       stage2: {
         x: x2,
         y: y2,
-        s: w2 / LOGO_DIMENSIONS.width,
+        s: s2,
       },
       header: headerTarget,
     };
@@ -202,7 +210,7 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
       return;
     }
 
-    const { stage1Rects, stage2, header } = cachedMetricsRef.current;
+    const { bannerStartY, stage1Rects, stage2, header } = cachedMetricsRef.current;
 
     const applyWordmarkState = (
       target: LogoTarget,
@@ -229,6 +237,12 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
       }
     };
 
+    const applyBannerState = (offsetY: number, opacity: number) => {
+      if (!bannerRef.current) return;
+      bannerRef.current.style.transform = `translate3d(0, ${offsetY.toFixed(2)}px, 0)`;
+      bannerRef.current.style.opacity = opacity.toFixed(3);
+    };
+
     let overlayOpacity = 1;
     let stageOpacity = 1;
 
@@ -239,9 +253,10 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
         applyBlockGpuTransform(blockRefs.current[i], stage1Rects[i], isHiddenInitially ? 0 : 1);
       }
       applyWordmarkState(stage2, 0, 0, 0, 0);
-    } else if (progress < 0.47) {
-      // STAGE 2 (Animation 2): Smooth ease-in-out block shrink + left text reveal
-      const raw2 = clamp01((progress - 0.12) / (0.47 - 0.12));
+      applyBannerState(bannerStartY, 0);
+    } else if (progress < 0.48) {
+      // STAGE 2 (Animation 2): Loader contracts into upper-left slot while backdrop fades & image rises from bottom
+      const raw2 = clamp01((progress - 0.12) / (0.48 - 0.12));
       const tBlocks = easeBlocksCurve(clamp01(raw2 / 0.78));
 
       for (let i = 0; i < LOGO_SWATCHES.length; i++) {
@@ -261,15 +276,23 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
       const pInterrioz = easeTextCurve(clamp01((raw2 - 0.64) / 0.30));
       const pTagline = easeTextCurve(clamp01((raw2 - 0.72) / 0.28));
       applyWordmarkState(stage2, 1, pSpace, pInterrioz, pTagline);
-    } else if (progress < 0.57) {
-      // STAGE 3: Brief clean rest on formed logo in upper-left (Animation 2)
+
+      // Reveal page backdrop and bring workspace banner image up from bottom at the same time
+      overlayOpacity = Math.max(0, 1 - easeGlideCurve(clamp01((raw2 - 0.08) / 0.78)));
+      const tBannerY = easeGlideCurve(clamp01((raw2 - 0.08) / 0.92));
+      const bannerOpacity = easeTextCurve(clamp01((raw2 - 0.08) / 0.46));
+      applyBannerState(lerp(bannerStartY, 0, tBannerY), bannerOpacity);
+    } else if (progress < 0.58) {
+      // STAGE 3: Brief clean rest with formed logo sitting above the risen hero image
       for (let i = 0; i < LOGO_SWATCHES.length; i++) {
         applyBlockGpuTransform(blockRefs.current[i], getSwatchTargetRect(i, stage2), 1);
       }
       applyWordmarkState(stage2, 1);
+      applyBannerState(0, 1);
+      overlayOpacity = 0;
     } else if (progress < 0.93) {
-      // STAGE 4: Smoothly glide formed logo up to Header while backdrop dissolves & Hero reveals
-      const raw4 = clamp01((progress - 0.57) / (0.93 - 0.57));
+      // STAGE 4: Logo glides up to top navbar while Hero heading reveals above the banner
+      const raw4 = clamp01((progress - 0.58) / (0.93 - 0.58));
       const t4 = easeGlideCurve(raw4);
 
       const activeLogo: LogoTarget = {
@@ -282,10 +305,10 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
         applyBlockGpuTransform(blockRefs.current[i], getSwatchTargetRect(i, activeLogo), 1);
       }
       applyWordmarkState(activeLogo, 1);
+      applyBannerState(0, 1);
+      overlayOpacity = 0;
 
-      overlayOpacity = Math.max(0, 1 - easeGlideCurve(clamp01((raw4 - 0.08) / 0.72)));
-
-      if (raw4 >= 0.48 && !headingRevealedRef.current) {
+      if (raw4 >= 0.42 && !headingRevealedRef.current) {
         headingRevealedRef.current = true;
         setHeadingTextVisible(true);
       }
@@ -295,6 +318,7 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
         applyBlockGpuTransform(blockRefs.current[i], getSwatchTargetRect(i, header), 1);
       }
       applyWordmarkState(header, 1);
+      applyBannerState(0, 1);
 
       overlayOpacity = 0;
 
@@ -312,11 +336,11 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
       backdropRef.current.style.opacity = overlayOpacity.toFixed(3);
     }
     if (stageRef.current) {
-      stageRef.current.style.pointerEvents = overlayOpacity > 0.45 ? 'auto' : 'none';
+      stageRef.current.style.pointerEvents = progress < 0.58 ? 'auto' : 'none';
       stageRef.current.style.opacity = stageOpacity.toFixed(3);
     }
 
-    const shouldShowSkip = overlayOpacity > 0.45;
+    const shouldShowSkip = progress < 0.58;
     if (shouldShowSkip !== skipVisibleRef.current) {
       skipVisibleRef.current = shouldShowSkip;
       setShowSkip(shouldShowSkip);
@@ -337,6 +361,23 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
     measureLayoutMetrics();
     renderAtProgress(0);
   }, [measureLayoutMetrics, renderAtProgress]);
+
+  const completeAnimation = useCallback(() => {
+    isCompletedRef.current = true;
+    if (!hasLandedRef.current) {
+      hasLandedRef.current = true;
+      window.dispatchEvent(new CustomEvent('space-intro-landed'));
+    }
+    if (bannerRef.current) {
+      bannerRef.current.style.transform = '';
+      bannerRef.current.style.opacity = '';
+    }
+    setHeadingTextVisible(true);
+    setIsCompleted(true);
+    if (onAnimationComplete) {
+      onAnimationComplete();
+    }
+  }, [onAnimationComplete]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -364,16 +405,7 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
       if (progress < 1 && !isCompletedRef.current) {
         animFrameId.current = requestAnimationFrame(tick);
       } else if (!isCompletedRef.current) {
-        isCompletedRef.current = true;
-        if (!hasLandedRef.current) {
-          hasLandedRef.current = true;
-          window.dispatchEvent(new CustomEvent('space-intro-landed'));
-        }
-        setHeadingTextVisible(true);
-        setIsCompleted(true);
-        if (onAnimationComplete) {
-          onAnimationComplete();
-        }
+        completeAnimation();
       }
     };
 
@@ -391,19 +423,10 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
         cancelAnimationFrame(animFrameId.current);
       }
     };
-  }, [measureLayoutMetrics, renderAtProgress, onAnimationComplete]);
+  }, [measureLayoutMetrics, renderAtProgress, completeAnimation]);
 
   const handleSkip = () => {
-    isCompletedRef.current = true;
-    if (!hasLandedRef.current) {
-      hasLandedRef.current = true;
-      window.dispatchEvent(new CustomEvent('space-intro-landed'));
-    }
-    setHeadingTextVisible(true);
-    setIsCompleted(true);
-    if (onAnimationComplete) {
-      onAnimationComplete();
-    }
+    completeAnimation();
   };
 
   return (
@@ -486,8 +509,11 @@ export const Hero: React.FC<HeroProps> = ({ onAnimationComplete }) => {
           </div>
         </div>
 
-        {/* Panoramic Workspace Image Banner */}
-        <div className="c-hero__banner">
+        {/* Panoramic Workspace Image Banner (rises from bottom during Stage 2) */}
+        <div
+          ref={bannerRef}
+          className={`c-hero__banner ${isCompleted ? 'c-hero__banner--visible' : ''}`}
+        >
           <div className="c-hero__image-wrapper">
             <Image
               src="/d344006b126e37995a63dc6a99bb612fa16eba96.jpg"
