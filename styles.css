@@ -713,23 +713,43 @@ hr {
 .c-innovation__card {
   background-color: #b2cc11;
   color: var(--color-dark);
-  padding: clamp(1.75rem, 3.5vw, 3rem);
+  padding: clamp(1.75rem, 3.5vw, 3.25rem);
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
+.c-innovation__wrapper--design .c-innovation__card {
+  background-color: #b2cc11;
+}
+
+.c-innovation__wrapper--innovation .c-innovation__card {
+  background-color: #ec008c;
+}
+
+.c-innovation__wrapper--zen .c-innovation__card {
+  background-color: #0072bc;
+}
+
 .c-innovation__title {
-  font-size: clamp(2rem, 5.5vw, 64px);
+  font-size: clamp(2rem, 4.2vw, 3.5rem);
+  line-height: 1.15;
   color: #1a365d;
   margin-bottom: 1.25rem;
 }
 
 .c-innovation__text {
-  font-size: 2.1rem;
+  font-size: clamp(0.95rem, 1.05vw, 1.0625rem);
   line-height: 1.65;
   color: #2d3748;
   margin-bottom: 1rem;
+}
+
+.c-innovation__wrapper--innovation .c-innovation__title,
+.c-innovation__wrapper--innovation .c-innovation__text,
+.c-innovation__wrapper--zen .c-innovation__title,
+.c-innovation__wrapper--zen .c-innovation__text {
+  color: var(--color-white);
 }
 
 .c-innovation__text:last-child {
@@ -765,12 +785,28 @@ hr {
   justify-content: center;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
-  transition: background-color var(--transition-fast), transform var(--transition-fast);
+  transition: background-color var(--transition-base), transform var(--transition-fast);
 }
 
 .c-innovation__next-btn:hover {
   background-color: #84ad22;
   transform: translateY(-50%) scale(1.06);
+}
+
+.c-innovation__viewport[data-slide="innovation"] .c-innovation__next-btn {
+  background-color: #ec008c;
+}
+
+.c-innovation__viewport[data-slide="innovation"] .c-innovation__next-btn:hover {
+  background-color: #d1007b;
+}
+
+.c-innovation__viewport[data-slide="zen"] .c-innovation__next-btn {
+  background-color: #0072bc;
+}
+
+.c-innovation__viewport[data-slide="zen"] .c-innovation__next-btn:hover {
+  background-color: #005fa0;
 }
 
 .c-innovation__next-btn:active {
@@ -1117,7 +1153,7 @@ hr {
 }
 
 .c-process-section__cta:hover {
-  color: var(--color-primary);
+  color: #ec008c;
 }
 
 .c-process-section__cta:hover .c-process-section__cta-arrow {

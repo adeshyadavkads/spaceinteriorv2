@@ -479,6 +479,7 @@
   /* ------------------------------------------
      5. Innovation 3-Card Vertical Slider
      ------------------------------------------ */
+  const innovationViewport = document.querySelector('.c-innovation__viewport');
   const innovationSlides = Array.from(document.querySelectorAll('.c-innovation__wrapper'));
   const innovationNextBtn = document.getElementById('innovation-next-btn');
 
@@ -500,6 +501,13 @@
       innovationSlides[next].classList.remove('is-leaving');
       innovationSlides[next].classList.add('is-entering');
       innovationSlides[next].setAttribute('aria-hidden', 'false');
+
+      if (innovationViewport) {
+        const theme = innovationSlides[next].getAttribute('data-slide-theme');
+        if (theme) {
+          innovationViewport.setAttribute('data-slide', theme);
+        }
+      }
 
       currentSlide = next;
 
