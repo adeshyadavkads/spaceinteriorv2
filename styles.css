@@ -739,7 +739,7 @@ hr {
 }
 
 .c-innovation__text {
-  font-size: clamp(0.95rem, 1.05vw, 1.0625rem);
+  font-size: clamp(0.95rem, 3vw, 2.1rem);
   line-height: 1.65;
   color: #2d3748;
   margin-bottom: 1rem;
