@@ -212,7 +212,7 @@ hr {
 }
 
 .c-header__nav-link {
-  font-size: 0.9375rem;
+  font-size: 1.7rem;
   color: var(--color-primary);
   background-color: transparent;
   transition: color var(--transition-fast), background-color var(--transition-fast);
@@ -1061,7 +1061,7 @@ hr {
 }
 
 .c-process-section__subtitle {
-  font-size: 0.9375rem;
+  font-size: 2.1rem;
   line-height: 1.75;
   color: #274880;
   margin-bottom: 1.75rem;
