@@ -1382,6 +1382,7 @@ hr {
 .c-footer__link:hover {
   color: var(--color-primary-light);
   transform: translateX(3px);
+  background-color: var(--color-primary);
 }
 
 .c-footer__contact {
@@ -1412,8 +1413,8 @@ hr {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 50px;
+  height: 50px;
   background-color: var(--color-primary);
   color: var(--color-white);
   transition: background-color var(--transition-fast), transform var(--transition-fast);
