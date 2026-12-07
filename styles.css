@@ -457,7 +457,7 @@ hr {
 }
 
 .c-hero__subtitle {
-  font-size: 1.9rem;
+  font-size: 2.1rem;
   color: var(--color-primary);
   letter-spacing: 0.05em;
 }
@@ -539,7 +539,7 @@ hr {
 }
 
 .c-stats-section__link {
-  font-size: 1.05rem;
+  font-size: 2.1rem;
   color: var(--color-primary);
   display: inline-flex;
   align-items: center;
@@ -626,7 +626,7 @@ hr {
 }
 
 .c-stats-section__metric-label {
-  font-size: 0.875rem;
+  font-size: 2.1rem;
   letter-spacing: 0.25em;
   color: #333333;
   text-transform: uppercase;
@@ -647,7 +647,7 @@ hr {
 
 .c-belief-section__tag {
   display: inline-block;
-  font-size: 0.8125rem;
+  font-size: 2.1;
   letter-spacing: 0.15em;
   color: var(--color-primary);
   text-transform: uppercase;
@@ -726,7 +726,7 @@ hr {
 }
 
 .c-innovation__text {
-  font-size: 0.9375rem;
+  font-size: 2.1rem;
   line-height: 1.65;
   color: #2d3748;
   margin-bottom: 1rem;
@@ -918,13 +918,14 @@ hr {
 }
 
 .c-wow-section__card-title {
-  font-size: clamp(1.5rem, 2.1vw, 1.95rem);
+  font-size: clamp(1.5rem, 3vw, 3rem);
   line-height: 1.15;
   margin-bottom: 1.25rem;
+  font-weight: 400 !important;
 }
 
 .c-wow-section__card-text {
-  font-size: 0.875rem;
+  font-size: 2.1rem;
   line-height: 1.65;
   opacity: 0.94;
 }
@@ -982,7 +983,7 @@ hr {
 }
 
 .c-stats-banner__label {
-  font-size: clamp(0.875rem, 1.1vw, 1rem);
+  font-size: clamp(0.875rem, 3vw, 2.1rem);
   letter-spacing: 0.08em;
   color: #0f172a;
   line-height: 1.4;
@@ -1013,8 +1014,8 @@ hr {
 }
 
 .c-why-space__text {
-  font-size: clamp(1rem, 1.45vw, 1.3rem);
-  line-height: 1.65;
+  font-size: clamp(1rem, 3vw, 2.1rem);
+  line-height: 2.1;
   color: #274880;
   margin-bottom: 0.75rem;
 }
@@ -1109,7 +1110,7 @@ hr {
   display: inline-flex;
   align-items: center;
   gap: 1.5rem;
-  font-size: 0.9375rem;
+  font-size: 2.1rem;
   color: #274880;
   padding-top: 0.5rem;
   transition: color var(--transition-fast);
@@ -1381,7 +1382,7 @@ hr {
 }
 
 .c-footer__link {
-  font-size: 0.9375rem;
+  font-size: 2.1rem;
   color: var(--color-primary);
   display: inline-block;
   transition: color var(--transition-fast), transform var(--transition-fast);
@@ -1408,7 +1409,7 @@ hr {
 }
 
 .c-footer__contact-line {
-  font-size: 0.9375rem;
+  font-size: 2.1rem;
   line-height: 1.45;
   color: var(--color-primary);
 }
