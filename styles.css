@@ -885,6 +885,7 @@ hr {
 .c-wow-section__grid {
   display: grid;
   grid-template-columns: 1fr;
+  align-items: start;
   gap: clamp(1.5rem, 88vw, 8rem);
 }
 
@@ -895,16 +896,26 @@ hr {
   transition: transform var(--transition-base), box-shadow var(--transition-base);
 }
 
-.c-wow-section__card:hover {
+.c-wow-section__card:hover,
+.c-wow-section__card:focus-visible {
   transform: translateY(-4px);
   box-shadow: var(--shadow-lg);
 }
 
-.c-wow-section__card:hover .c-wow-section__card-arrow {
+.c-wow-section__card:hover .c-wow-section__card-arrow,
+.c-wow-section__card:focus-visible .c-wow-section__card-arrow {
   transform: translateX(4px);
 }
 
-.c-wow-section__card:hover .c-wow-section__card-image {
+.c-wow-section__card:hover .c-wow-section__card-media,
+.c-wow-section__card:focus-visible .c-wow-section__card-media,
+.c-wow-section__card.is-revealed .c-wow-section__card-media {
+  height: 250px;
+  opacity: 1;
+}
+
+.c-wow-section__card:hover .c-wow-section__card-image,
+.c-wow-section__card:focus-visible .c-wow-section__card-image {
   transform: scale(1.04);
 }
 
@@ -977,8 +988,10 @@ hr {
 
 .c-wow-section__card-media {
   width: 100%;
-  height: 250px;
+  height: 0;
+  opacity: 0;
   overflow: hidden;
+  transition: height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
 }
 
 .c-wow-section__card-image {
@@ -1020,7 +1033,7 @@ hr {
 
 .c-stats-banner__label {
   font-size: clamp(0.875rem, 3vw, 2.1rem);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.2em;
   color: #0f172a;
   line-height: 1.4;
 }

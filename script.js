@@ -519,4 +519,18 @@
       }, 600);
     });
   }
+
+  /* ------------------------------------------
+     6. WOW Delivery Cards (Sticky Hover Reveal)
+     ------------------------------------------ */
+  const wowCards = document.querySelectorAll('.c-wow-section__card');
+
+  wowCards.forEach(function (card) {
+    function revealCard() {
+      card.classList.add('is-revealed');
+    }
+
+    card.addEventListener('mouseenter', revealCard, { once: true });
+    card.addEventListener('focus', revealCard, { once: true });
+  });
 })();
