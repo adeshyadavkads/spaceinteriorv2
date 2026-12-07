@@ -2,8 +2,8 @@
 @use '@/styles/abstracts/mixins' as *;
 
 .c-projects-section {
-  padding-top: clamp(2rem, 4vw, 3.5rem);
-  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  padding-top: clamp(2.5rem, 4.5vw, 4rem);
+  padding-bottom: clamp(2.5rem, 4.5vw, 4rem);
 
   &__header {
     margin-bottom: $spacing-lg;

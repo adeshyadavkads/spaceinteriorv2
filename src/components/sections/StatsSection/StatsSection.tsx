@@ -7,52 +7,75 @@ import { Container } from '@/components/ui/Container/Container';
 import './StatsSection.scss';
 
 export const StatsSection: React.FC = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
+  const leftRef = useRef<HTMLDivElement>(null);
+  const centerRef = useRef<HTMLDivElement>(null);
+  const rightRef = useRef<HTMLDivElement>(null);
+
+  const [leftVisible, setLeftVisible] = useState(false);
+  const [centerVisible, setCenterVisible] = useState(false);
+  const [rightVisible, setRightVisible] = useState(false);
 
   useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setIsVisible(true);
+    if (typeof IntersectionObserver === 'undefined') {
+      setLeftVisible(true);
+      setCenterVisible(true);
+      setRightVisible(true);
       return;
     }
 
-    let inView = false;
     let introFinished = false;
+    const seen = { left: false, center: false, right: false };
 
-    const tryReveal = () => {
-      if (inView && (introFinished || window.scrollY > 80)) {
-        setIsVisible(true);
-        observer.disconnect();
-      }
+    const flushVisible = () => {
+      const canReveal = introFinished || window.scrollY > 80;
+      if (!canReveal) return;
+      if (seen.left) setLeftVisible(true);
+      if (seen.center) setCenterVisible(true);
+      if (seen.right) setRightVisible(true);
     };
 
     const handleIntroLanded = () => {
       introFinished = true;
-      tryReveal();
+      flushVisible();
     };
 
     window.addEventListener('space-intro-landed', handleIntroLanded);
 
-    // Fallback so the section always reveals once scrolled into view even without intro event
     const introFallbackTimer = window.setTimeout(() => {
       introFinished = true;
-      tryReveal();
-    }, 4600);
+      flushVisible();
+    }, 4800);
+
+    const targets: Array<{ el: HTMLElement | null; key: keyof typeof seen }> = [
+      { el: leftRef.current, key: 'left' },
+      { el: centerRef.current, key: 'center' },
+      { el: rightRef.current, key: 'right' },
+    ];
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            inView = true;
-            tryReveal();
+          const match = targets.find((t) => t.el === entry.target);
+          if (!match) continue;
+          // Trigger when the element enters the middle/lower viewport or if already scrolled past
+          if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
+            seen[match.key] = true;
+            observer.unobserve(entry.target);
           }
         }
+        flushVisible();
       },
-      { threshold: 0.22, rootMargin: '0px 0px -40px 0px' }
+      {
+        threshold: 0.25,
+        rootMargin: '0px 0px -16% 0px',
+      }
     );
 
-    observer.observe(el);
+    for (const target of targets) {
+      if (target.el) {
+        observer.observe(target.el);
+      }
+    }
 
     return () => {
       observer.disconnect();
@@ -62,15 +85,14 @@ export const StatsSection: React.FC = () => {
   }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      className={`c-stats-section ${isVisible ? 'c-stats-section--visible' : ''}`}
-      id="about"
-    >
+    <section className="c-stats-section" id="about">
       <Container>
         <div className="c-stats-section__grid">
           {/* Left Column: Heading & CTA (glides smoothly from left) */}
-          <div className="c-stats-section__left">
+          <div
+            ref={leftRef}
+            className={`c-stats-section__left ${leftVisible ? 'c-stats-section__left--visible' : ''}`}
+          >
             <h2 className="c-stats-section__headline">
               Design.
               <br />
@@ -98,7 +120,10 @@ export const StatsSection: React.FC = () => {
           </div>
 
           {/* Center Column: Vertical Feature Image */}
-          <div className="c-stats-section__center">
+          <div
+            ref={centerRef}
+            className={`c-stats-section__center ${centerVisible ? 'c-stats-section__center--visible' : ''}`}
+          >
             <div className="c-stats-section__image-card">
               <Image
                 src="/Rectangle.png"
@@ -112,19 +137,26 @@ export const StatsSection: React.FC = () => {
           </div>
 
           {/* Right Column: Key Metrics (rise smoothly from bottom one by one) */}
-          <div className="c-stats-section__right">
-            <div className="c-stats-section__metric c-stats-section__metric--first">
-              <span className="c-stats-section__metric-number">100+</span>
-              <span className="c-stats-section__metric-label">PROJECTS</span>
+          <div
+            ref={rightRef}
+            className={`c-stats-section__right ${rightVisible ? 'c-stats-section__right--visible' : ''}`}
+          >
+            <div className="c-stats-section__metric-slot">
+              <div className="c-stats-section__metric c-stats-section__metric--first">
+                <span className="c-stats-section__metric-number">100+</span>
+                <span className="c-stats-section__metric-label">PROJECTS</span>
+              </div>
             </div>
 
-            <div className="c-stats-section__metric c-stats-section__metric--second">
-              <span className="c-stats-section__metric-number">2+</span>
-              <span className="c-stats-section__metric-label">
-                MILLION SFT
-                <br />
-                DELIVERED
-              </span>
+            <div className="c-stats-section__metric-slot">
+              <div className="c-stats-section__metric c-stats-section__metric--second">
+                <span className="c-stats-section__metric-number">2+</span>
+                <span className="c-stats-section__metric-label">
+                  MILLION SFT
+                  <br />
+                  DELIVERED
+                </span>
+              </div>
             </div>
           </div>
         </div>
