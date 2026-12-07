@@ -27,7 +27,7 @@
   --spacing-xl: clamp(2.5rem, 4vw, 4rem);
   --spacing-2xl: clamp(4rem, 6vw, 6rem);
 
-  --container-2xl: 1440px;
+  --container-2xl: 1640px;
   --container-padding: clamp(1rem, 3vw, 2rem);
 
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
