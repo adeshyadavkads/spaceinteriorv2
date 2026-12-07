@@ -50,16 +50,18 @@
   &__nav-list {
     display: flex;
     align-items: center;
-    gap: clamp(1rem, 2vw, 2rem);
+    gap: clamp(0.5rem, 1.2vw, 1.25rem);
   }
 
   &__nav-link {
     font-size: 0.9375rem;
     font-weight: 500;
     color: #193e78;
-    transition: color $transition-fast;
+    background-color: transparent;
+    transition: color $transition-fast, background-color $transition-fast;
     position: relative;
-    padding: 0.4rem 0;
+    display: inline-block;
+    padding: 0.45rem 0.85rem;
     text-decoration: none;
 
     &::after {
@@ -74,7 +76,15 @@
       transition: transform $transition-fast;
     }
 
-    &:hover::after,
+    &:hover {
+      background-color: #193e78;
+      color: $color-white;
+
+      &::after {
+        transform: scaleX(0);
+      }
+    }
+
     &--active::after {
       transform: scaleX(1);
     }

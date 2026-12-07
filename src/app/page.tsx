@@ -33,7 +33,7 @@ export default function HomePage() {
       {/* Why SpaceInterrioz Editorial Section */}
       <WhySpaceSection />
 
-      {/* Structured 6-Step SOP Process */}
+      {/* Structured 6-Step SOP Process & Factory Capabilities */}
       <StructuredProcessSection />
 
       {/* Recent Projects Grid */}

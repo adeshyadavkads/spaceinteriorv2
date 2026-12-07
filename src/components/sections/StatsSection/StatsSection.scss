@@ -32,9 +32,7 @@ $stats-ease: cubic-bezier(0.37, 0, 0.63, 1);
     }
 
     &--visible {
-      .c-stats-section__headline,
-      .c-stats-section__divider,
-      .c-stats-section__link {
+      .c-stats-section__headline {
         opacity: 1;
         transform: translate3d(0, 0, 0);
       }
@@ -68,10 +66,6 @@ $stats-ease: cubic-bezier(0.37, 0, 0.63, 1);
       #ec4899 100%
     );
     margin-bottom: 1.75rem;
-    opacity: 0;
-    transform: translate3d(-72px, 0, 0);
-    will-change: transform, opacity;
-    transition: transform 0.95s $stats-ease 0.2s, opacity 0.85s $stats-ease 0.2s;
   }
 
   &__link {
@@ -82,13 +76,7 @@ $stats-ease: cubic-bezier(0.37, 0, 0.63, 1);
     align-items: center;
     gap: 0.85rem;
     text-decoration: none;
-    opacity: 0;
-    transform: translate3d(-56px, 0, 0);
-    will-change: transform, opacity;
-    transition:
-      color $transition-fast,
-      transform 0.9s $stats-ease 0.32s,
-      opacity 0.8s $stats-ease 0.32s;
+    transition: color $transition-fast;
 
     &:hover {
       color: $color-primary-light;

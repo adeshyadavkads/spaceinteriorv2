@@ -10,15 +10,15 @@
     width: 100%;
     display: grid;
     grid-template-columns: 1fr;
-    gap: clamp(2rem, 4.5vw, 4rem);
-    align-items: center;
+    gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: start;
 
     @include tablet-up {
-      grid-template-columns: 1fr 1.15fr;
+      grid-template-columns: 1fr 1fr;
     }
   }
 
-  &__left {
+  &__column {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -28,87 +28,56 @@
     font-size: clamp(2rem, 5.5vw, 64px);
     color: $color-primary;
     line-height: 1.12;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
     letter-spacing: -0.015em;
   }
 
   &__subtitle {
     font-size: 0.9375rem;
+    line-height: 1.75;
     color: #274880;
     margin-bottom: 1.75rem;
+    max-width: 28rem;
   }
 
   &__list {
     list-style: none;
     padding: 0;
-    margin: 0 0 2rem 0;
+    margin: 0 0 2.25rem 0;
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 1rem;
     width: 100%;
   }
 
   &__item {
-    width: 100%;
-  }
-
-  &__step-btn {
-    width: 100%;
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
-    text-align: left;
-    background: transparent;
-    border: none;
-    border-left: 2px solid transparent;
-    padding: 0.35rem 0.5rem 0.35rem 0.65rem;
-    cursor: pointer;
-    transition: border-color $transition-fast, background-color $transition-fast,
-      transform $transition-fast;
-
-    &:hover,
-    &.is-active {
-      border-left-color: $color-accent;
-      background-color: rgba($color-primary, 0.04);
-
-      .c-process-section__bullet {
-        background-color: $color-accent;
-        transform: scale(1.25);
-      }
-
-      .c-process-section__step-label {
-        color: $color-primary;
-      }
-
-      .c-process-section__step-desc {
-        color: $color-dark;
-      }
-    }
   }
 
   &__bullet {
     flex-shrink: 0;
-    width: 6px;
-    height: 6px;
-    margin-top: 0.52rem;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    margin-top: 0.58rem;
     background-color: $color-primary;
-    transition: background-color $transition-fast, transform $transition-fast;
   }
 
-  &__step-copy {
+  &__copy {
     font-size: 0.9375rem;
-    line-height: 1.6;
+    line-height: 1.7;
     color: #274880;
   }
 
   &__step-label {
+    font-weight: 600;
     color: $color-primary;
-    transition: color $transition-fast;
   }
 
   &__step-desc {
-    color: #3b5988;
-    transition: color $transition-fast;
+    color: #274880;
   }
 
   &__cta {
@@ -132,58 +101,5 @@
 
   &__cta-arrow {
     transition: transform $transition-fast;
-  }
-
-  &__right {
-    width: 100%;
-  }
-
-  &__image-frame {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    min-height: 320px;
-    overflow: hidden;
-    background-color: $color-border;
-    box-shadow: $shadow-lg;
-
-    @include tablet-up {
-      aspect-ratio: 5 / 4;
-      min-height: 440px;
-    }
-  }
-
-  &__image-slide {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transform: scale(1.02);
-    transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    pointer-events: none;
-
-    &.is-visible {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  &__image {
-    object-fit: cover;
-  }
-
-  &__caption {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    z-index: 2;
-    background-color: rgba($color-primary-dark, 0.88);
-    padding: 0.65rem 1.25rem;
-  }
-
-  &__caption-step {
-    font-size: 0.8125rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: $color-white;
   }
 }

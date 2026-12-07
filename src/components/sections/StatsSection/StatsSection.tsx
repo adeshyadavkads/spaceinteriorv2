@@ -104,17 +104,14 @@ export const StatsSection: React.FC = () => {
             <Link href="#about" className="c-stats-section__link">
               <span>About SpaceInterrioz</span>
               <svg
-                width="16"
+                width="10"
                 height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                viewBox="0 0 12 20"
+                fill="currentColor"
                 className="c-stats-section__link-icon"
+                aria-hidden="true"
               >
-                <polyline points="9 18 15 12 9 6"></polyline>
+                <polygon points="0,0 11,10 0,20 0,16.8 7.6,10 0,3.2" />
               </svg>
             </Link>
           </div>

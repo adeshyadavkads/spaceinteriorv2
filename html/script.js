@@ -477,37 +477,38 @@
   }
 
   /* ------------------------------------------
-     4. Structured Process Interactive Steps
+     5. Innovation 3-Card Vertical Slider
      ------------------------------------------ */
-  const stepButtons = Array.from(document.querySelectorAll('.c-process-section__step-btn'));
-  const stepSlides = Array.from(document.querySelectorAll('.c-process-section__image-slide'));
-  const stepCaption = document.getElementById('process-caption-step');
+  const innovationSlides = Array.from(document.querySelectorAll('.c-innovation__wrapper'));
+  const innovationNextBtn = document.getElementById('innovation-next-btn');
 
-  function setActiveStep(index) {
-    stepButtons.forEach(function (btn, i) {
-      const active = i === index;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', String(active));
+  if (innovationSlides.length > 1 && innovationNextBtn) {
+    let currentSlide = 0;
+    let isSliding = false;
+
+    innovationNextBtn.addEventListener('click', function () {
+      if (isSliding) return;
+      isSliding = true;
+
+      const prev = currentSlide;
+      const next = (currentSlide + 1) % innovationSlides.length;
+
+      innovationSlides[prev].classList.remove('is-active', 'is-entering');
+      innovationSlides[prev].classList.add('is-leaving');
+      innovationSlides[prev].setAttribute('aria-hidden', 'true');
+
+      innovationSlides[next].classList.remove('is-leaving');
+      innovationSlides[next].classList.add('is-entering');
+      innovationSlides[next].setAttribute('aria-hidden', 'false');
+
+      currentSlide = next;
+
+      window.setTimeout(function () {
+        innovationSlides[prev].classList.remove('is-leaving');
+        innovationSlides[next].classList.remove('is-entering');
+        innovationSlides[next].classList.add('is-active');
+        isSliding = false;
+      }, 600);
     });
-
-    stepSlides.forEach(function (slide, i) {
-      const visible = i === index;
-      slide.classList.toggle('is-visible', visible);
-      slide.setAttribute('aria-hidden', String(!visible));
-    });
-
-    if (stepCaption && stepButtons[index]) {
-      const label = stepButtons[index].getAttribute('data-step-label') || '';
-      stepCaption.textContent = '0' + (index + 1) + ' / ' + label;
-    }
   }
-
-  stepButtons.forEach(function (btn, index) {
-    btn.addEventListener('click', function () {
-      setActiveStep(index);
-    });
-    btn.addEventListener('mouseenter', function () {
-      setActiveStep(index);
-    });
-  });
 })();

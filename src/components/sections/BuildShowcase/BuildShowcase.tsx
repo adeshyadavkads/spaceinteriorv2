@@ -46,17 +46,14 @@ export const BuildShowcase: React.FC = () => {
           <div className="c-build-showcase__right">
             <Link href="#projects" className="c-build-showcase__next-link">
               <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                width="10"
+                height="16"
+                viewBox="0 0 12 20"
+                fill="currentColor"
                 className="c-build-showcase__arrow"
+                aria-hidden="true"
               >
-                <polyline points="9 18 15 12 9 6" />
+                <polygon points="0,0 11,10 0,20 0,16.8 7.6,10 0,3.2" />
               </svg>
               <span>Hundai</span>
             </Link>
