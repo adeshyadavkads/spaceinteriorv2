@@ -14,17 +14,45 @@
   const mobileLinks = Array.from(document.querySelectorAll('.c-header__mobile-link'));
 
   if (mobileToggle && mobileMenu) {
+    function closeMobileMenu() {
+      mobileMenu.classList.remove('is-open');
+      mobileToggle.setAttribute('aria-expanded', 'false');
+    }
+
     mobileToggle.addEventListener('click', function () {
       const isOpen = mobileMenu.classList.toggle('is-open');
       mobileToggle.setAttribute('aria-expanded', String(isOpen));
     });
 
     mobileLinks.forEach(function (link) {
-      link.addEventListener('click', function () {
-        mobileMenu.classList.remove('is-open');
-        mobileToggle.setAttribute('aria-expanded', 'false');
-      });
+      link.addEventListener('click', closeMobileMenu);
     });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && mobileMenu.classList.contains('is-open')) {
+        closeMobileMenu();
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (
+        mobileMenu.classList.contains('is-open') &&
+        !mobileMenu.contains(e.target) &&
+        !mobileToggle.contains(e.target)
+      ) {
+        closeMobileMenu();
+      }
+    });
+
+    window.addEventListener(
+      'resize',
+      function () {
+        if (window.innerWidth >= 992 && mobileMenu.classList.contains('is-open')) {
+          closeMobileMenu();
+        }
+      },
+      { passive: true }
+    );
   }
 
   function revealHeaderLogo() {
